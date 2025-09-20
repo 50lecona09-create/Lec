@@ -1,0 +1,182 @@
+loadstring([[
+-- Brainrot Duplicator GUI Script for Steal a Brainrot
+-- Custom script for Delta Executor with GUI, duplicates brainrots
+-- Use on alt account - Violates Roblox ToS
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BrainrotDuplicator"
+screenGui.Parent = playerGui
+screenGui.ResetOnSpawn = false
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0, 40)
+titleLabel.Position = UDim2.new(0, 0, 0, 0)
+titleLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+titleLabel.Text = "Duplicador de Brainrots"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextScaled = true
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.Parent = mainFrame
+
+local nextButton = Instance.new("TextButton")
+nextButton.Size = UDim2.new(0, 100, 0, 40)
+nextButton.Position = UDim2.new(0.5, -50, 0.7, -20)
+nextButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- Blue
+nextButton.Text = "Siguiente"
+nextButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+nextButton.TextScaled = true
+nextButton.Font = Enum.Font.SourceSans
+nextButton.Parent = mainFrame
+
+-- List frame (hidden initially)
+local listFrame = Instance.new("Frame")
+listFrame.Size = UDim2.new(0, 300, 0, 400)
+listFrame.Position = UDim2.new(0.5, -150, 0.5, -200)
+listFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+listFrame.BorderSizePixel = 0
+listFrame.Visible = false
+listFrame.Parent = screenGui
+
+local listTitle = Instance.new("TextLabel")
+listTitle.Size = UDim2.new(1, 0, 0, 40)
+listTitle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+listTitle.Text = "Tus Brainrots"
+listTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+listTitle.TextScaled = true
+listTitle.Font = Enum.Font.SourceSansBold
+listTitle.Parent = listFrame
+
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, -10, 1, -50)
+scrollFrame.Position = UDim2.new(0, 5, 0, 45)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.ScrollBarThickness = 5
+scrollFrame.Parent = listFrame
+
+-- Function to get player's brainrots
+local function getPlayerBrainrots()
+    local locations = {
+        player:FindFirstChild("BrainrotInventory"),
+        Workspace.Bases:FindFirstChild(player.Name) and Workspace.Bases[player.Name]:FindFirstChild("Brainrots"),
+        player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Brainrots")
+    }
+    for _, location in pairs(locations) do
+        if location and location:GetChildren() then
+            return location:GetChildren()
+        end
+    end
+    return {}
+end
+
+-- Function to create brainrot list
+local function updateBrainrotList()
+    for _, child in pairs(scrollFrame:GetChildren()) do
+        if child:IsA("Frame") then
+            child:Destroy()
+        end
+    end
+    
+    local brainrots = getPlayerBrainrots()
+    local yOffset = 5
+    for i, brainrot in pairs(brainrots) do
+        local brainrotFrame = Instance.new("Frame")
+        brainrotFrame.Size = UDim2.new(1, -10, 0, 40)
+        brainrotFrame.Position = UDim2.new(0, 5, 0, yOffset)
+        brainrotFrame.BackgroundTransparency = 1
+        brainrotFrame.Parent = scrollFrame
+        
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Size = UDim2.new(0.6, 0, 1, 0)
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Text = brainrot.Name
+        nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        nameLabel.TextScaled = true
+        nameLabel.Font = Enum.Font.SourceSans
+        nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+        nameLabel.Parent = brainrotFrame
+        
+        local dupeButton = Instance.new("TextButton")
+        dupeButton.Size = UDim2.new(0.3, 0, 1, -5)
+        dupeButton.Position = UDim2.new(0.65, 5, 0, 2)
+        dupeButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+        dupeButton.Text = "Duplicar"
+        dupeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dupeButton.TextScaled = true
+        dupeButton.Font = Enum.Font.SourceSans
+        dupeButton.Parent = brainrotFrame
+        
+        local progressFrame = Instance.new("Frame")
+        progressFrame.Size = UDim2.new(1, -10, 0, 10)
+        progressFrame.Position = UDim2.new(0, 5, 1, -15)
+        progressFrame.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+        progressFrame.Visible = false
+        progressFrame.Parent = brainrotFrame
+        
+        local progressBar = Instance.new("Frame")
+        progressBar.Size = UDim2.new(0, 0, 1, 0)
+        progressBar.BackgroundColor3 = Color3.fromRGB(0, 255, 0) -- Green
+        progressBar.Parent = progressFrame
+        
+        dupeButton.MouseButton1Click:Connect(function()
+            progressFrame.Visible = true
+            dupeButton.Visible = false
+            local progress = 0
+            while progress < 1 do
+                progress = progress + 0.02
+                progressBar.Size = UDim2.new(progress, 0, 1, 0)
+                wait(0.05)
+            end
+            
+            local addRemote = ReplicatedStorage:FindFirstChild("Remotes") and 
+                            (ReplicatedStorage.Remotes:FindFirstChild("AddBrainrot") or 
+                             ReplicatedStorage.Remotes:FindFirstChild("AddItem") or 
+                             ReplicatedStorage.Remotes:FindFirstChild("UpdateInventory"))
+            if addRemote then
+                pcall(function()
+                    addRemote:FireServer(brainrot.Name, brainrot:GetAttributes() or {}, 1)
+                    print("Duplicated: " .. brainrot.Name)
+                end)
+            else
+                print("No remote found for: " .. brainrot.Name)
+            end
+            
+            progressFrame.Visible = false
+            dupeButton.Visible = true
+            progressBar.Size = UDim2.new(0, 0, 1, 0)
+        end)
+        
+        yOffset = yOffset + 45
+    end
+    scrollFrame.CanvasSize = UDim2.new(0, 0, 0, yOffset)
+end
+
+-- Handle Siguiente button
+nextButton.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    listFrame.Visible = true
+    updateBrainrotList()
+end)
+
+-- Refresh list on inventory change
+player:WaitForChild("BrainrotInventory") or Workspace.Bases:WaitForChild(player.Name)
+Workspace.Bases.ChildAdded:Connect(updateBrainrotList)
+player.ChildAdded:Connect(updateBrainrotList)
+
+print("Brainrot Duplicator GUI Loaded!")
+]])()
